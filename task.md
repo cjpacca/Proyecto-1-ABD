@@ -6,6 +6,28 @@
 
 ---
 
+## Estado Actual del Proyecto (Avance y Pendientes)
+
+### Ya implementado y verificado
+- **Entorno y Base de Datos (`ArenaUCV` / esquema `juego`):** scripts oficiales ejecutados en orden (`13` tablas, `22` índices, `60` restricciones, `3` triggers, `593` filas).
+- **Arquitectura base y conexión ODBC (`arena_ucv/`):**
+  - `config.py` con variables centralizadas (`SERVER`, `DATABASE`, `USERNAME`, `PASSWORD`, `DRIVER`, `SCHEMA`).
+  - `db/connection.py` con `get_connection()`, `execute_query()`, `execute_scalar()`, `test_connection()` y soporte automático para Autenticación de Windows si `USERNAME` está vacío.
+  - `requirements.txt` y guía técnica de integración en `arena_ucv/README.md`.
+- **Esqueleto de la GUI (`CustomTkinter` + `ttk.Treeview`):**
+  - `ui/app.py` con navegación para los 10 requerimientos, barra de estado de conexión en vivo, tema Oscuro/Claro y registro modular `VIEW_FACTORIES`.
+  - `ui/widgets.py` con componentes reutilizables (`ViewHeader`, `StatCard`, `DataTable`, `ErrorBanner`, `PlaceholderView`).
+- **Requerimientos 1, 2, 3 y 4 completos y probados en vivo** (`db/queries_diccionario.py` + `ui/views/req1_a_4.py`), incluyendo prueba de dinamismo (creación/eliminación temporal de tabla con PK/CHECK/DEFAULT/índice compuesto y tabla heap con 0 índices).
+- **Borrador de documentación inicial:** `docs/doc_parte1_base_y_req1_a_4.md` (arquitectura, conexión, ejecución y explicación del Diccionario de Datos para los Reqs 1–4).
+
+### Qué falta por hacerse
+1. **Requerimientos 5 al 8** (`ui/views/req5_a_8.py` + consultas en `db/`): triggers, tamaño ocupado por cada tabla, tamaño estimado por registro y tamaño por columna en bytes.
+2. **Requerimientos 9 y 10** (`ui/views/req9_a_10.py` + consultas/cálculos en `db/`): factor de bloqueo de tablas e índices (páginas de 8192 bytes) y estimador interactivo de consulta de igualdad (detección de índice utilizable, accesos a disco y tiempo a 17 MB/s).
+3. **Pruebas integrales finales:** validación cruzada de los Reqs 5–10, escenarios de prueba del Req 10, prueba de dinamismo global y portabilidad en Windows/otra instancia.
+4. **Documentación final (PDF) y entrega:** completar las secciones de Reqs 5–10 y supuestos matemáticos sobre la base de `docs/doc_parte1_base_y_req1_a_4.md`, exportar a PDF y empaquetar el `.zip` oficial.
+
+---
+
 ## Fase 1: Preparación del Entorno y Base de Datos Oficial
 
 - [x] **1.1. Configurar instancia de Microsoft SQL Server (2017 o superior)**
@@ -30,7 +52,7 @@
 
 - [x] **2.1. Definir la estructura modular del repositorio**
   - Organizar el código separando configuración, acceso a datos, consultas al diccionario y vistas de interfaz gráfica (ejemplo: `config.py`, `db/`, `ui/`, `main.py`, `requirements.txt`).
-- [ ] **2.2. Implementar la configuración centralizada de conexión (`config.py`)**
+- [x] **2.2. Implementar la configuración centralizada de conexión (`config.py`)**
   - Definir en una sección claramente visible al inicio del archivo (o en un módulo de configuración dedicado) las variables mínimas exigidas para facilitar la corrección en otra máquina:
     - `SERVER`
     - `DATABASE` (`"ArenaUCV"`)
@@ -39,26 +61,26 @@
     - `DRIVER` (ej. `"ODBC Driver 17 for SQL Server"`)
   - Opcionalmente incluir `SCHEMA = "juego"` y `TrustServerCertificate` si se usa ODBC Driver 18.
   - Garantizar que los parámetros de conexión **no estén dispersos** en el resto del código.
-- [ ] **2.3. Desarrollar el módulo de conexión a SQL Server (`db/connection.py`)**
+- [x] **2.3. Desarrollar el módulo de conexión a SQL Server (`db/connection.py`)**
   - Crear función de conexión usando `pyodbc` y las variables de `config.py`.
   - Implementar utilidades reutilizables para ejecutar consultas `SELECT` y devolver encabezados de columna + filas (o diccionarios), cerrando correctamente cursores y conexiones.
   - Agregar manejo claro de excepciones (error de credenciales, servidor apagado, driver no instalado) para mostrar mensajes amigables en la interfaz.
-- [ ] **2.4. Mantener actualizado `requirements.txt`**
+- [x] **2.4. Mantener actualizado `requirements.txt`**
   - Listar todas las librerías de Python necesarias con sus versiones probadas.
 
 ---
 
 ## Fase 3: Interfaz Gráfica Base (GUI en Python)
 
-- [ ] **3.1. Diseñar y construir la ventana principal**
+- [x] **3.1. Diseñar y construir la ventana principal**
   - Implementar menú lateral, pestañas o selector claro que permita acceder a cada uno de los **10 requerimientos** sin escribir código SQL.
   - Garantizar que toda la interacción y presentación de resultados ocurra **dentro de la propia aplicación** (sin menús de consola ni abrir archivos externos como respuesta).
-- [ ] **3.2. Crear componentes visuales reutilizables**
+- [x] **3.2. Crear componentes visuales reutilizables**
   - Componente de tabla con encabezados legibles, ajuste de ancho de columnas y barras de desplazamiento vertical y horizontal.
   - Barra de estado o indicador de conexión a `ArenaUCV` (esquema `juego`).
   - Botón de **"Actualizar / Consultar"** en cada vista para re-ejecutar la consulta contra el Diccionario de Datos en tiempo real.
   - Tarjetas o paneles de resumen (por ejemplo, total de tablas, total de registros o resumen de costos del Req 10).
-- [ ] **3.3. Garantizar comportamiento 100% dinámico**
+- [x] **3.3. Garantizar comportamiento 100% dinámico**
   - Prohibido hardcodear listas de tablas, columnas, índices o resultados esperados.
   - Cada consulta debe leer directamente del Diccionario de Datos en el momento en que el usuario abre o actualiza la vista.
 
@@ -67,32 +89,32 @@
 ## Fase 4: Implementación de los Requerimientos Funcionales (1 al 10)
 
 ### Requerimiento 1: Listado de tablas e índices del esquema `juego`
-- [ ] **4.1. Consulta al Diccionario de Datos**
+- [x] **4.1. Consulta al Diccionario de Datos**
   - Consultar `sys.tables`, `sys.schemas` y `sys.indexes` filtrando `s.name = 'juego'`.
   - Filtrar `i.type > 0` (para excluir heaps sin nombre cuando se listen índices) o mostrar claramente si una tabla no tiene índice.
-- [ ] **4.2. Vista en la interfaz**
+- [x] **4.2. Vista en la interfaz**
   - Mostrar listado claro de las tablas existentes en `juego` y los índices asociados a cada una.
 
 ### Requerimiento 2: Cantidad total de tablas e índices por tabla
-- [ ] **4.3. Consulta al Diccionario de Datos**
+- [x] **4.3. Consulta al Diccionario de Datos**
   - Conteo total de tablas en el esquema `juego` (`COUNT(*)` sobre `sys.tables` + `sys.schemas`).
   - Conteo de índices definidos por cada tabla (`LEFT JOIN sys.indexes` con `i.type > 0` y `GROUP BY t.name`, incluyendo tablas con 0 índices si existieran).
-- [ ] **4.4. Vista en la interfaz**
+- [x] **4.4. Vista en la interfaz**
   - Mostrar de forma destacada el total de tablas y una tabla con cada nombre de tabla y su cantidad de índices.
 
 ### Requerimiento 3: Restricciones existentes en el esquema `juego`
-- [ ] **4.5. Consulta al Diccionario de Datos**
+- [x] **4.5. Consulta al Diccionario de Datos**
   - Consolidar los 5 tipos de restricciones exigidos, señalando **nombre de la restricción**, **tabla asociada** y **tipo**:
     - Clave primaria (`PRIMARY KEY`) y `UNIQUE`: desde `sys.key_constraints` (`type IN ('PK', 'UQ')`).
     - Clave foránea (`FOREIGN KEY`): desde `sys.foreign_keys`.
     - `CHECK`: desde `sys.check_constraints`.
     - `DEFAULT`: desde `sys.default_constraints`.
   - Filtrar todas por el esquema `juego` (uniendo con `sys.tables` y `sys.schemas`).
-- [ ] **4.6. Vista en la interfaz**
+- [x] **4.6. Vista en la interfaz**
   - Mostrar la tabla consolidada de restricciones (opcionalmente con filtro por tabla o por tipo de restricción para mejorar la legibilidad).
 
 ### Requerimiento 4: Detalle completo de cada índice del esquema
-- [ ] **4.7. Consulta al Diccionario de Datos**
+- [x] **4.7. Consulta al Diccionario de Datos**
   - Consultar `sys.indexes`, `sys.index_columns`, `sys.columns`, `sys.tables` y `sys.schemas`.
   - Obtener por cada índice:
     - Tabla y nombre del índice.
@@ -100,7 +122,7 @@
     - Si es único o no (`i.is_unique`).
     - Tipo físico (`i.type_desc`: `CLUSTERED` o `NONCLUSTERED`).
     - Origen: si fue creado por clave primaria (`i.is_primary_key`) o por restricción `UNIQUE` (`i.is_unique_constraint`), o si es un índice explícito.
-- [ ] **4.8. Vista en la interfaz**
+- [x] **4.8. Vista en la interfaz**
   - Presentar cada índice con sus columnas ordenadas (por ejemplo `id_temporada, fecha_inicio` o una fila por columna indicando posición ordinal) y todos sus atributos relevantes.
 
 ### Requerimiento 5: Triggers del esquema `juego`
@@ -181,7 +203,7 @@
     - Campo sin índice (ej. `jugador.pais`).
 - [ ] **5.2. Prueba de dinamismo del Diccionario de Datos**
   - Crear temporalmente una tabla nueva, un índice nuevo y/o deshabilitar un trigger en SQL Server.
-  - Verificar que la aplicación refleja los cambios al volver a consultar **sin modificar ni reiniciar el código**.
+  - Verificar que la aplicación refleja los cambios al volver a consultar **sin modificar ni reiniciar el código**. *(Reqs 1–4 ya validados en vivo; pendiente validar Reqs 5–10 al integrarlos).*
 - [ ] **5.3. Prueba de portabilidad de conexión**
   - Verificar que cambiando únicamente las variables en `config.py` la aplicación corre limpiamente en otra computadora/instancia de SQL Server.
 - [ ] **5.4. Restauración de la base de datos oficial**
